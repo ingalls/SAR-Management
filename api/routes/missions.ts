@@ -1,8 +1,8 @@
 import Err from '@openaddresses/batch-error';
 import { Param, GenericListOrder } from '@openaddresses/batch-generic';
 import { Type } from '@sinclair/typebox';
-import { Mission, MissionState, MissionStateSchema } from '../lib/schema.js';
-import { sql, SQL } from 'drizzle-orm';
+import { Mission, MissionState, MissionStateSchema, MissionPatient, UserIncident, EquipmentIncident } from '../lib/schema.js';
+import { sql, eq, SQL } from 'drizzle-orm';
 import Auth, { PermissionsLevel, IamGroup } from '../lib/auth.js';
 import Schema from '@openaddresses/batch-schema';
 import Config from '../lib/config.js';
@@ -417,6 +417,18 @@ export default async function router(schema: Schema, config: Config) {
             await config.models.MissionTagAssigned.delete(sql`mission_id = ${req.params.missionid}`);
             await config.models.MissionAsset.delete(sql`mission_id = ${req.params.missionid}`);
             await config.models.MissionAgency.delete(sql`mission_id = ${req.params.missionid}`);
+            await config.models.MissionPerson.delete(sql`mission_id = ${req.params.missionid}`);
+
+            await config.pool.delete(MissionPatient)
+                .where(eq(MissionPatient.mission_id, req.params.missionid));
+
+            await config.pool.update(UserIncident)
+                .set({ mission_id: null })
+                .where(eq(UserIncident.mission_id, req.params.missionid));
+
+            await config.pool.update(EquipmentIncident)
+                .set({ mission_id: null })
+                .where(eq(EquipmentIncident.mission_id, req.params.missionid));
 
             await config.models.Mission.delete(req.params.missionid);
 

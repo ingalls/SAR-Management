@@ -449,12 +449,15 @@ function discardDraft() {
 
 async function deleteMission() {
     loading.mission = true;
-    await window.std(`/api/mission/${route.params.missionid}`, {
-        method: 'DELETE',
-    });
+    try {
+        await window.std(`/api/mission/${route.params.missionid}`, {
+            method: 'DELETE',
+        });
+    } finally {
+        loading.mission = false;
+    }
 
     draft.clear();
-    loading.mission = false;
     router.push('/mission');
 }
 
