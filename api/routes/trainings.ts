@@ -1,9 +1,9 @@
 import Err from '@openaddresses/batch-error';
 import { GenericListOrder, Param } from '@openaddresses/batch-generic';
-import { sql } from 'drizzle-orm';
+import { sql, eq } from 'drizzle-orm';
 import { Type } from '@sinclair/typebox';
 import Auth, { PermissionsLevel, IamGroup } from '../lib/auth.js';
-import { Training } from '../lib/schema.js';
+import { Training, UserIncident, EquipmentIncident } from '../lib/schema.js';
 import Schema from '@openaddresses/batch-schema';
 import Config from '../lib/config.js';
 import { StandardResponse, TrainingResponse } from '../lib/types.js';
@@ -322,9 +322,21 @@ export default async function router(schema: Schema, config: Config) {
                 training_id = ${req.params.trainingid}
             `);
 
+            await config.models.TrainingTagAssigned.delete(sql`
+                training_id = ${req.params.trainingid}
+            `);
+
             await config.models.TrainingAgency.delete(sql`
                 training_id = ${req.params.trainingid}
             `);
+
+            await config.pool.update(UserIncident)
+                .set({ training_id: null })
+                .where(eq(UserIncident.training_id, req.params.trainingid));
+
+            await config.pool.update(EquipmentIncident)
+                .set({ training_id: null })
+                .where(eq(EquipmentIncident.training_id, req.params.trainingid));
 
             await config.models.Training.delete(req.params.trainingid);
 
