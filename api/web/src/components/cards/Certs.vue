@@ -71,7 +71,7 @@
             </table>
         </template>
 
-        <TableFooter
+        <TablerTableFooter
             :limit='limit'
             :total='list.total'
             :page='page'
@@ -94,11 +94,11 @@ import iamHelper from '../../iam.js';
 import {
     TablerNone,
     TablerEpoch,
-    TablerIconButton
+    TablerIconButton,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
 import NoAccess from '../util/NoAccess.vue';
 import UploadCertificate from '../util/UploadCertificate.vue';
-import TableFooter from '../util/TableFooter.vue';
 import {
     IconPlus
 } from '@tabler/icons-vue'

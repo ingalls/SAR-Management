@@ -136,7 +136,7 @@
         <template v-else>
             <div class='table-responsive'>
                 <table class='table card-table table-hover table-vcenter'>
-                    <TableHeader
+                    <TablerTableHeader
                         v-model:sort='paging.sort'
                         v-model:order='paging.order'
                         v-model:header='header'
@@ -219,7 +219,7 @@
             </div>
         </template>
 
-        <TableFooter
+        <TablerTableFooter
             v-if='footer'
             :limit='paging.limit'
             :total='list.total'
@@ -232,8 +232,6 @@
 <script setup>
 import { ref, reactive, watch, onMounted, onUnmounted } from 'vue'
 
-import TableFooter from '../util/TableFooter.vue';
-import TableHeader from '../util/TableHeader.vue';
 import UserSelect from '../util/UserSelect.vue';
 import {
     IconX,
@@ -250,7 +248,9 @@ import {
     TablerIconButton,
     TablerInput,
     TablerLoading,
-    TablerNone
+    TablerNone,
+    TablerTableHeader,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
 import Avatar from '../util/Avatar.vue';
 

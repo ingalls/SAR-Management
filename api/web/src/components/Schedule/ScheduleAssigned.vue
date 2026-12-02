@@ -18,11 +18,11 @@
         <template v-else>
             <div class='table-responsive'>
                 <table class='table card-table table-hover table-vcenter datatable'>
-                    <TableHeader
+                    <TablerTableHeader
                         v-model:sort='paging.sort'
                         v-model:order='paging.order'
                         v-model:header='header'
-                        :export='false'
+                        :allow-export='false'
                     />
                     <tbody>
                         <tr
@@ -50,7 +50,7 @@
             </div>
         </template>
 
-        <TableFooter
+        <TablerTableFooter
             :limit='paging.limit'
             :total='list.total'
             :page='paging.page'
@@ -62,11 +62,11 @@
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue';
 import Avatar from '../util/Avatar.vue';
-import TableHeader from '../util/TableHeader.vue';
-import TableFooter from '../util/TableFooter.vue';
 import {
     TablerNone,
-    TablerLoading
+    TablerLoading,
+    TablerTableHeader,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 
 const props = defineProps({

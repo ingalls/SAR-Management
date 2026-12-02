@@ -121,7 +121,7 @@
         <template v-else-if='mode === "list"'>
             <div class='table-responsive'>
                 <table class='table card-table table-hover table-vcenter datatable'>
-                    <TableHeader
+                    <TablerTableHeader
                         v-model:sort='paging.sort'
                         v-model:order='paging.order'
                         v-model:header='header'
@@ -250,7 +250,7 @@
             </div>
         </template>
 
-        <TableFooter
+        <TablerTableFooter
             :limit='paging.limit'
             :total='list.total'
             :page='paging.page'
@@ -270,8 +270,6 @@ import {
 } from '@tabler/icons-vue';
 import UserSelect from '../util/UserSelect.vue'
 import TeamSelect from '../util/TeamSelect.vue'
-import TableHeader from '../util/TableHeader.vue';
-import TableFooter from '../util/TableFooter.vue';
 import {
     TablerBadge,
     TablerNone,
@@ -282,6 +280,8 @@ import {
     TablerLoading,
     TablerToggle,
     TablerIconButton,
+    TablerTableHeader,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 import UserProfile from '../User/Profile.vue';
 

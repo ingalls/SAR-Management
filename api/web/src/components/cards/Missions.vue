@@ -69,7 +69,7 @@
                     :attendance='attendance'
                 />
             </div>
-            <TableFooter
+            <TablerTableFooter
                 v-if='footer'
                 :limit='paging.limit'
                 :total='list.total'
@@ -88,13 +88,13 @@ import MissionFilters from '../Mission/MissionFilters.vue'
 import { defaultFilters, applyFilters, toQuery } from '../../base/mission-filters.js'
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
-import TableFooter from '../util/TableFooter.vue';
 import Export from '../util/Export.vue';
 import {
     TablerNone,
     TablerRefreshButton,
     TablerIconButton,
-    TablerLoading
+    TablerLoading,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 
 import {

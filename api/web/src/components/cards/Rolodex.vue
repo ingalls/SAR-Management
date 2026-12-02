@@ -201,7 +201,7 @@
                 v-else
                 class='table card-table table-hover table-vcenter'
             >
-                <TableHeader
+                <TablerTableHeader
                     v-model:sort='paging.sort'
                     v-model:order='paging.order'
                     v-model:header='header'
@@ -318,7 +318,7 @@
                     </tr>
                 </tbody>
             </table>
-            <TableFooter
+            <TablerTableFooter
                 v-if='footer'
                 :limit='paging.limit'
                 :total='list.total'
@@ -334,8 +334,6 @@ import { ref, reactive, watch, onMounted } from 'vue'
 import { phone as phoneFormat } from 'phone';
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
-import TableHeader from '../util/TableHeader.vue';
-import TableFooter from '../util/TableFooter.vue';
 import RolodexProfile from '../Rolodex/Profile.vue';
 import TypeIcon from '../Rolodex/TypeIcon.vue';
 import {
@@ -344,7 +342,9 @@ import {
     TablerInput,
     TablerEpoch,
     TablerLoading,
-    TablerIconButton
+    TablerIconButton,
+    TablerTableHeader,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 
 import {

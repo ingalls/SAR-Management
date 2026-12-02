@@ -150,7 +150,7 @@
                                 </div>
                             </template>
 
-                            <TableFooter
+                            <TablerTableFooter
                                 :limit='paging.limit'
                                 :total='list.total'
                                 :page='paging.page'
@@ -168,7 +168,6 @@
 import { reactive, onMounted } from 'vue';
 import iamHelper from '../iam.js';
 import NoAccess from './util/NoAccess.vue';
-import TableFooter from './util/TableFooter.vue';
 import UserDropdown from './util/UserDropdown.vue';
 import Avatar from './util/Avatar.vue';
 import {
@@ -181,7 +180,8 @@ import {
     TablerNone,
     TablerBreadCrumb,
     TablerLoading,
-    TablerInput
+    TablerInput,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
 
 const props = defineProps({

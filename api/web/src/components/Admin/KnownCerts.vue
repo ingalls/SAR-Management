@@ -108,7 +108,7 @@
             </tbody>
         </table>
 
-        <TableFooter
+        <TablerTableFooter
             v-if='!loading'
             :limit='limit'
             :total='list.total'
@@ -131,10 +131,10 @@ import {
     TablerEpoch,
     TablerLoading,
     TablerInput,
-    TablerNone
+    TablerNone,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
 import Alert from '../util/Alert.vue';
-import TableFooter from '../util/TableFooter.vue';
 
 const loading = ref(true);
 const error = ref('');

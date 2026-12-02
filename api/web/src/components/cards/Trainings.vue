@@ -105,7 +105,7 @@
                     :attendance='attendance'
                 />
             </div>
-            <TableFooter
+            <TablerTableFooter
                 v-if='footer'
                 :limit='paging.limit'
                 :total='list.total'
@@ -122,14 +122,14 @@ import { useRouter } from 'vue-router'
 import StandardItemTraining from '../util/StandardItemTraining.vue'
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
-import TableFooter from '../util/TableFooter.vue';
 import {
     TablerNone,
     TablerRefreshButton,
     TablerIconButton,
     TablerDropdown,
     TablerInput,
-    TablerLoading
+    TablerLoading,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 
 import {
@@ -187,19 +187,51 @@ const props = defineProps({
     attendance: {
         type: Boolean,
         default: true
+    },
+    // Filter state restored from a URL query
+    initial: {
+        type: Object,
+        default: null
     }
 })
+
+const emit = defineEmits(['query'])
+
+const defaults = {
+    filter: '',
+    start: props.start,
+    end: props.end
+}
+
+const fromQuery = (query) => {
+    const filters = { ...defaults };
+    if (!query) return filters;
+
+    for (const key of ['filter', 'start', 'end']) {
+        if (typeof query[key] === 'string') filters[key] = query[key];
+    }
+
+    return filters;
+}
+
+const toQuery = () => {
+    const query = {};
+
+    for (const key of ['filter', 'start', 'end']) {
+        if (paging[key] && paging[key] !== defaults[key]) query[key] = paging[key];
+    }
+
+    return query;
+}
 
 const router = useRouter()
 const loading = ref(true)
 const header = ref([])
 const paging = reactive({
-    filter: '',
+    ...fromQuery(props.initial),
     sort: 'start_ts',
     order: props.order,
     limit: props.limit,
-    start: props.start,
-    end: props.end,
     page: 0
 })
 const list = reactive({
@@ -249,6 +281,12 @@ const fetch = async () => {
     list.items = result.items;
     loading.value = false;
 }
+
+// Any change to what is being listed invalidates the current page
+watch(() => [paging.filter, paging.start, paging.end], () => {
+    emit('query', toQuery());
+    paging.page = 0;
+})
 
 watch(paging, async () => {
     await fetch();

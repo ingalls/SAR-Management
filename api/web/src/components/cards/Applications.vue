@@ -94,7 +94,7 @@
                 class='table-responsive'
             >
                 <table class='table card-table table-hover table-vcenter'>
-                    <TableHeader
+                    <TablerTableHeader
                         v-model:sort='paging.sort'
                         v-model:order='paging.order'
                         v-model:header='header'
@@ -159,7 +159,7 @@
                     </tbody>
                 </table>
             </div>
-            <TableFooter
+            <TablerTableFooter
                 v-if='footer'
                 :limit='paging.limit'
                 :total='list.total'
@@ -177,8 +177,6 @@ import { stdclick } from '../../std.ts';
 import { phone as phoneFormat } from 'phone';
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
-import TableHeader from '../util/TableHeader.vue';
-import TableFooter from '../util/TableFooter.vue';
 import Avatar from '../util/Avatar.vue';
 import StatusBadge from '../Application/StatusBadge.vue';
 import { Statuses, StatusOrder } from '../Application/status.ts';
@@ -188,7 +186,9 @@ import {
     TablerInput,
     TablerEpoch,
     TablerLoading,
-    TablerIconButton
+    TablerIconButton,
+    TablerTableHeader,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 
 import {

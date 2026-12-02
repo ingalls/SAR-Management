@@ -98,7 +98,7 @@
                         </tbody>
                     </table>
                 </div>
-                <TableFooter
+                <TablerTableFooter
                     v-if='!loading && agencies.total > limit'
                     :total='agencies.total'
                     :limit='limit'
@@ -179,9 +179,9 @@ import {
     TablerIconButton,
     TablerLoading,
     TablerNone,
-    TablerEpoch
+    TablerEpoch,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
-import TableFooter from '../util/TableFooter.vue';
 import UploadLogo from '../util/UploadLogo.vue';
 
 const loading = ref(true);

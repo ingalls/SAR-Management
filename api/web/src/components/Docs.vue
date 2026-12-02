@@ -246,7 +246,7 @@
                                         />
                                     </template>
                                 </div>
-                                <TableFooter
+                                <TablerTableFooter
                                     :limit='paging.limit'
                                     :total='list.total'
                                     :page='paging.page'
@@ -287,7 +287,6 @@
 import { ref, reactive, computed, watch, onMounted } from 'vue';
 import iamHelper from '../iam.js';
 import NoAccess from './util/NoAccess.vue';
-import TableFooter from './util/TableFooter.vue';
 import Upload from './util/Upload.vue';
 import NewFolder from './Docs/NewFolder.vue';
 import Move from './Docs/Move.vue';
@@ -300,6 +299,7 @@ import {
     TablerLoading,
     TablerIconButton,
     TablerBreadCrumb,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
 import {
     IconPlus,

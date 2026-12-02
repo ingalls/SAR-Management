@@ -129,7 +129,7 @@
             </div>
         </template>
 
-        <TableFooter
+        <TablerTableFooter
             :limit='paging.limit'
             :total='teams.total'
             :page='paging.page'
@@ -150,9 +150,9 @@ import {
     TablerToggle,
     TablerDropdown,
     TablerLoading,
-    TablerIconButton
+    TablerIconButton,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
-import TableFooter from '../util/TableFooter.vue'
 
 const props = defineProps({
     select: {

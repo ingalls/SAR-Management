@@ -21,7 +21,7 @@
         "@scalar/api-reference": "^1.67.0",
         "@tabler/core": "^1.4.0",
         "@tabler/icons-vue": "^3.46.0",
-        "@tak-ps/vue-tabler": "^5.2.1",
+        "@tak-ps/vue-tabler": "^6.2.0",
         "@turf/bbox": "^7.4.0",
         "apexcharts": "^7.0.0",
         "autosize": "^6.0.1",

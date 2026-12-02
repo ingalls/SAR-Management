@@ -89,7 +89,7 @@
                     :issue='issue'
                 />
             </div>
-            <TableFooter
+            <TablerTableFooter
                 v-if='footer'
                 :limit='paging.limit'
                 :total='list.total'
@@ -104,7 +104,6 @@
 import { ref, reactive, watch, onMounted } from 'vue'
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
-import TableFooter from '../util/TableFooter.vue';
 import Export from '../util/Export.vue';
 import StandardItemIssue from '../util/StandardItemIssue.vue';
 import IssueFilters from '../Issue/IssueFilters.vue';
@@ -114,7 +113,8 @@ import {
     TablerLoading,
     TablerDropdown,
     TablerIconButton,
-    TablerRefreshButton
+    TablerRefreshButton,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler'
 import {
     IconGripVertical,

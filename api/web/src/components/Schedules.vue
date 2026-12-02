@@ -60,7 +60,7 @@
                                 class='table-responsive'
                             >
                                 <table class='table card-table table-hover table-vcenter datatable'>
-                                    <TableHeader
+                                    <TablerTableHeader
                                         v-model:sort='paging.sort'
                                         v-model:order='paging.order'
                                         v-model:header='header'
@@ -110,7 +110,7 @@
                                 </table>
 
                                 <TablerLoading v-if='loading.list' />
-                                <TableFooter
+                                <TablerTableFooter
                                     v-else
                                     :limit='paging.limit'
                                     :total='list.total'
@@ -129,8 +129,6 @@
 <script setup>
 import { reactive, onMounted, watch } from 'vue';
 import iamHelper from '../iam.js';
-import TableHeader from './util/TableHeader.vue';
-import TableFooter from './util/TableFooter.vue';
 import Avatar from './util/Avatar.vue';
 import {
     IconPlus,
@@ -142,7 +140,9 @@ import {
     TablerLoading,
     TablerBreadCrumb,
     TablerIconButton,
-    TablerInput
+    TablerInput,
+    TablerTableHeader,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
 
 const props = defineProps({

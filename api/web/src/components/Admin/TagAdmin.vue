@@ -87,7 +87,7 @@
             </table>
         </div>
 
-        <TableFooter
+        <TablerTableFooter
             v-if='!loading'
             :limit='limit'
             :total='list.total'
@@ -117,9 +117,9 @@ import {
     TablerEpoch,
     TablerLoading,
     TablerInput,
-    TablerNone
+    TablerNone,
+    TablerTableFooter
 } from '@tak-ps/vue-tabler';
-import TableFooter from '../util/TableFooter.vue';
 import TagBadge from '../util/TagBadge.vue';
 import TagEditModal from './TagEditModal.vue';
 
