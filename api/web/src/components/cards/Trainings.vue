@@ -17,7 +17,7 @@
 
             <div class='btn-list ms-auto'>
                 <TablerIconButton
-                    v-if='create && is_iam("Training:Manage")'
+                    v-if='actions && create && is_iam("Training:Manage")'
                     title='Create Training'
                     @click='$router.push(`/training/new`)'
                 >
@@ -27,9 +27,10 @@
                     />
                 </TablerIconButton>
                 <TablerRefreshButton
-                    v-if='is_iam("Training:View")'
+                    v-if='actions && is_iam("Training:View")'
                     @click='fetch'
                 />
+                <slot name='toolbar' />
             </div>
         </div>
 
@@ -148,14 +149,16 @@ const props = defineProps({
         required: true
     },
     start: {
-        type: Number
+        type: [String, Number],
+        default: undefined
     },
     order: {
         type: String,
         default: 'desc'
     },
     end: {
-        type: Number
+        type: [String, Number],
+        default: undefined
     },
     dragHandle: {
         type: Boolean,
@@ -185,6 +188,11 @@ const props = defineProps({
         type: Number
     },
     attendance: {
+        type: Boolean,
+        default: true
+    },
+    // Show the card's own toolbar actions
+    actions: {
         type: Boolean,
         default: true
     },

@@ -8,121 +8,99 @@
             <IconGripVertical
                 v-if='dragHandle'
                 class='drag-handle cursor-move'
-                size='32'
-                stroke='1'
+                :size='24'
+                :stroke='1'
             />
-            <h1 class='card-title'>
+            <h3 class='card-title'>
                 Team Calendar
-            </h1>
+            </h3>
 
-            <div
-                v-if='is_iam(props.iam, props.auth, "Calendar:View")'
-                class='ms-auto btn-list'
-            >
-                <TablerIconButton
-                    title='Calendar Export'
-                    @click='createExport'
-                >
-                    <IconFileExport
-                        :size='32'
-                        stroke='1'
-                    />
-                </TablerIconButton>
-
-                <TablerDropdown>
+            <div class='ms-auto btn-list'>
+                <template v-if='actions && is_iam(props.iam, props.auth, "Calendar:View")'>
                     <TablerIconButton
-                        title='Calendar Layers'
+                        title='Calendar Export'
+                        @click='createExport'
                     >
-                        <IconMenu2
+                        <IconFileExport
                             :size='32'
                             stroke='1'
                         />
                     </TablerIconButton>
 
-                    <template #dropdown>
-                        <div
-                            class='m-1'
-                            @click.stop=''
+                    <TablerDropdown>
+                        <TablerIconButton
+                            title='Calendar Layers'
                         >
-                            <div class='d-flex'>
-                                <IconAmbulance
-                                    class='my-1 mx-1'
-                                    size='32'
-                                    stroke='1'
-                                />
-                                <TablerToggle
-                                    v-model='calendars.mission'
-                                    label='Missions'
-                                    class='w-full'
-                                />
-                            </div>
-                            <div class='d-flex'>
-                                <IconTruck
-                                    class='my-1 mx-1'
-                                    size='32'
-                                    stroke='1'
-                                />
-                                <TablerToggle
-                                    v-model='calendars.training'
-                                    label='Trainings'
-                                    class='w-full'
-                                />
-                            </div>
-                            <div class='d-flex'>
-                                <IconBalloon
-                                    class='my-1 mx-1'
-                                    size='32'
-                                    stroke='1'
-                                />
-                                <TablerToggle
-                                    v-model='calendars.birthday'
-                                    label='Birthdays'
-                                    class='w-full'
-                                />
-                            </div>
-                            <div class='d-flex'>
-                                <IconCalendarTime
-                                    class='my-1 mx-1'
-                                    size='32'
-                                    stroke='1'
-                                />
-                                <TablerToggle
-                                    v-model='calendars.schedule'
-                                    label='Schedules'
-                                    class='w-full'
-                                />
-                            </div>
-                        </div>
-                    </template>
-                </TablerDropdown>
-
-                <TablerDropdown
-                    v-if='menu'
-                >
-                    <IconDotsVertical
-                        class='cursor-pointer'
-                        :size='32'
-                        :stroke='1'
-                    />
-                    <template #dropdown>
-                        <button
-                            class='dropdown-item text-danger'
-                            @click.stop='$emit("remove")'
-                        >
-                            <IconTrash
-                                class='me-1'
-                                :size='20'
-                                :stroke='1'
+                            <IconMenu2
+                                :size='32'
+                                stroke='1'
                             />
-                            Remove Widget
-                        </button>
-                    </template>
-                </TablerDropdown>
+                        </TablerIconButton>
+
+                        <template #dropdown>
+                            <div
+                                class='m-1'
+                                @click.stop=''
+                            >
+                                <div class='d-flex'>
+                                    <IconAmbulance
+                                        class='my-1 mx-1'
+                                        size='32'
+                                        stroke='1'
+                                    />
+                                    <TablerToggle
+                                        v-model='calendars.mission'
+                                        label='Missions'
+                                        class='w-full'
+                                    />
+                                </div>
+                                <div class='d-flex'>
+                                    <IconTruck
+                                        class='my-1 mx-1'
+                                        size='32'
+                                        stroke='1'
+                                    />
+                                    <TablerToggle
+                                        v-model='calendars.training'
+                                        label='Trainings'
+                                        class='w-full'
+                                    />
+                                </div>
+                                <div class='d-flex'>
+                                    <IconBalloon
+                                        class='my-1 mx-1'
+                                        size='32'
+                                        stroke='1'
+                                    />
+                                    <TablerToggle
+                                        v-model='calendars.birthday'
+                                        label='Birthdays'
+                                        class='w-full'
+                                    />
+                                </div>
+                                <div class='d-flex'>
+                                    <IconCalendarTime
+                                        class='my-1 mx-1'
+                                        size='32'
+                                        stroke='1'
+                                    />
+                                    <TablerToggle
+                                        v-model='calendars.schedule'
+                                        label='Schedules'
+                                        class='w-full'
+                                    />
+                                </div>
+                            </div>
+                        </template>
+                    </TablerDropdown>
+                </template>
+                <slot name='toolbar' />
             </div>
         </div>
         <div
             v-if='is_iam(props.iam, props.auth, "Calendar:View")'
             class='card-body d-flex flex-column'
+            :class='{ "calendar-compact": compact }'
         >
             <pre
                 v-if='exportURL'
@@ -132,7 +110,7 @@
             <div
                 ref='calendarEl'
                 class='calendar-container flex-grow-1'
-                style='width: 100%;'
+                style='width: 100%; min-height: 0;'
             />
         </div>
         <NoAccess v-else />
@@ -159,9 +137,7 @@ import {
     IconBalloon,
     IconAmbulance,
     IconCalendarTime,
-    IconTruck,
-    IconDotsVertical,
-    IconTrash
+    IconTruck
 } from '@tabler/icons-vue';
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -186,9 +162,10 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
-    menu: {
+    // Show the card's own toolbar actions
+    actions: {
         type: Boolean,
-        default: false
+        default: true
     }
 });
 
@@ -197,6 +174,21 @@ const calendarEl = ref();
 const calendar = ref();
 const exportURL = ref('');
 let resizeObserver = null;
+let resizeFrame = null;
+
+// A narrow calendar gets a short toolbar and an agenda list instead of the month grid
+const COMPACT_WIDTH = 576;
+const compact = ref(false);
+
+const toolbar = () => {
+    if (compact.value) return { left: 'prev,next', center: 'title', right: 'today' };
+
+    return {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,dayGridWeek,dayGridDay,listWeek'
+    };
+}
 const selected = ref({
     shown: false,
     start: '',
@@ -225,14 +217,12 @@ watch(layers, async () => {
 onMounted(async () => {
     if (!is_iam(props.iam, props.auth, "Calendar:View")) return;
 
+    compact.value = calendarEl.value.clientWidth < COMPACT_WIDTH;
+
     calendar.value = new Calendar(calendarEl.value, {
         plugins: [dayGridPlugin, interactionPlugin, listPlugin],
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,dayGridWeek,dayGridDay,listWeek'
-        },
-        initialView: 'dayGridMonth',
+        headerToolbar: toolbar(),
+        initialView: compact.value ? 'listMonth' : 'dayGridMonth',
         height: '100%',
         timeZone: 'local',
         selectable: true,
@@ -293,15 +283,27 @@ onMounted(async () => {
 
     layers.value = await window.std('/api/calendar');
 
-    if (props.dragHandle) {
-        resizeObserver = new ResizeObserver(() => {
-            calendar.value.updateSize();
+    resizeObserver = new ResizeObserver(() => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => {
+            if (!calendarEl.value) return;
+
+            const next = calendarEl.value.clientWidth < COMPACT_WIDTH;
+
+            if (next !== compact.value) {
+                compact.value = next;
+                calendar.value.setOption('headerToolbar', toolbar());
+                calendar.value.changeView(next ? 'listMonth' : 'dayGridMonth');
+            }
+
+            if (props.dragHandle) calendar.value.updateSize();
         });
-        resizeObserver.observe(calendarEl.value);
-    }
+    });
+    resizeObserver.observe(calendarEl.value);
 });
 
 onUnmounted(() => {
+    cancelAnimationFrame(resizeFrame);
     if (resizeObserver) {
         resizeObserver.disconnect();
     }
@@ -330,6 +332,18 @@ async function createExport() {
 
     table, tbody, tr {
         border-top: 0px;
+    }
+}
+
+.calendar-compact {
+    padding: 0.75rem;
+
+    .fc-toolbar-title {
+        font-size: 1.125rem;
+    }
+
+    .fc-header-toolbar {
+        margin-bottom: 0.75rem;
     }
 }
 </style>

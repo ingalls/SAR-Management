@@ -17,7 +17,7 @@
 
             <div class='btn-list ms-auto'>
                 <TablerIconButton
-                    v-if='create && is_iam("Issue:Manage")'
+                    v-if='actions && create && is_iam("Issue:Manage")'
                     title='New Issue'
                     @click='$router.push(`/issue/new`)'
                 >
@@ -27,40 +27,17 @@
                     />
                 </TablerIconButton>
                 <Export
-                    v-if='search && is_iam("Issue:View")'
+                    v-if='actions && search && is_iam("Issue:View")'
                     :formats='["csv"]'
                     :show-button-text='false'
                     title='Export Issues'
                     @export='exportIssues'
                 />
                 <TablerRefreshButton
-                    v-if='search && is_iam("Issue:View")'
+                    v-if='actions && search && is_iam("Issue:View")'
                     @click='fetch'
                 />
-
-                <TablerDropdown
-                    v-if='menu'
-                >
-                    <TablerIconButton title='Widget Options'>
-                        <IconDotsVertical
-                            :size='32'
-                            :stroke='1'
-                        />
-                    </TablerIconButton>
-                    <template #dropdown>
-                        <button
-                            class='dropdown-item text-danger'
-                            @click.stop='$emit("remove")'
-                        >
-                            <IconTrash
-                                class='me-1'
-                                :size='20'
-                                :stroke='1'
-                            />
-                            Remove Widget
-                        </button>
-                    </template>
-                </TablerDropdown>
+                <slot name='toolbar' />
             </div>
         </div>
 
@@ -111,16 +88,13 @@ import { defaultFilters, applyFilters, toQuery } from '../../base/issue-filters.
 import {
     TablerNone,
     TablerLoading,
-    TablerDropdown,
     TablerIconButton,
     TablerRefreshButton,
     TablerTableFooter
 } from '@tak-ps/vue-tabler'
 import {
     IconGripVertical,
-    IconPlus,
-    IconDotsVertical,
-    IconTrash
+    IconPlus
 } from '@tabler/icons-vue';
 
 const props = defineProps({
@@ -140,9 +114,10 @@ const props = defineProps({
         type: Boolean,
         default: true,
     },
-    menu: {
+    // Show the card's own toolbar actions
+    actions: {
         type: Boolean,
-        default: false,
+        default: true
     },
     limit: {
         type: Number,
@@ -173,7 +148,7 @@ const props = defineProps({
     }
 })
 
-const emit = defineEmits(['remove', 'query'])
+const emit = defineEmits(['query'])
 
 const loading = ref(true)
 const paging = reactive({

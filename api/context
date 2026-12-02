@@ -16,4 +16,7 @@ HASH="$(node -e 'process.stdout.write(require("bcrypt").hashSync(process.argv[1]
 
 psql -v ON_ERROR_STOP=1 sar -c "UPDATE users SET email = split_part(email, '@', 1) || '@ingalls.ca', password = '$HASH';"
 
+echo "Emails are rewritten to <name>@ingalls.ca - log in with one of these admin accounts:"
+psql -At sar -c "SELECT email FROM users WHERE access = 'admin' AND NOT disabled ORDER BY id;"
+
 npm run dev

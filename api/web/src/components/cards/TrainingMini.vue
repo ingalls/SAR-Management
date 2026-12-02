@@ -1,7 +1,7 @@
 <template>
     <div class='card h-100 w-100'>
         <div
-            v-if='dragHandle || menu'
+            v-if='dragHandle'
             class='card-header'
         >
             <IconGripVertical
@@ -15,27 +15,7 @@
                 v-text='label'
             />
             <div class='btn-list ms-auto'>
-                <TablerDropdown v-if='menu'>
-                    <TablerIconButton title='Widget Options'>
-                        <IconDotsVertical
-                            :size='32'
-                            :stroke='1'
-                        />
-                    </TablerIconButton>
-                    <template #dropdown>
-                        <button
-                            class='dropdown-item text-danger'
-                            @click.stop='$emit("remove")'
-                        >
-                            <IconTrash
-                                class='me-1'
-                                :size='20'
-                                :stroke='1'
-                            />
-                            Remove Widget
-                        </button>
-                    </template>
-                </TablerDropdown>
+                <slot name='toolbar' />
             </div>
         </div>
         <NoAccess
@@ -44,41 +24,47 @@
         />
         <div
             v-else
-            class='card-body'
+            class='card-body d-flex flex-column justify-content-center py-2'
         >
-            <div class='d-flex'>
-                <h3
-                    v-if='!dragHandle && !menu'
-                    class='subheader'
-                    v-text='label'
+            <div
+                v-if='!dragHandle'
+                class='subheader mb-1'
+                v-text='label'
+            />
+            <div class='d-flex align-items-baseline gap-2'>
+                <span
+                    class='h1 mb-0'
+                    v-text='loading ? "–" : Math.round(percent * 100) + "%"'
                 />
-
-                <div class='ms-auto'>
-                    <h3
-                        class='subheader'
-                        v-text='Math.round(percent * 100) + "%"'
-                    />
-                </div>
-            </div>
-            <TablerLoading v-if='loading' />
-            <template v-else>
-                <TablerProgress
-                    :key='percent'
-                    :percent='percent'
-                />
-            </template>
-            <div class='d-flex'>
-                <h3
-                    class='subheader mt-2'
+                <span
+                    v-if='!loading'
+                    class='text-secondary small text-truncate'
                     v-text='`${attended} of ${total} required trainings`'
                 />
-                <div class='ms-auto btn-list mt-1'>
-                    <TablerSelect
-                        v-model='range'
-                        :options='["Current Year", "1st Quarter", "2nd Quarter", "3rd Quarter", "4th Quarter", "All Time"]'
-                    />
+                <div class='ms-auto flex-shrink-0 small'>
+                    <TablerDropdown>
+                        <a
+                            class='dropdown-toggle text-muted cursor-pointer'
+                            v-text='range'
+                        />
+                        <template #dropdown>
+                            <a
+                                v-for='option in ranges'
+                                :key='option'
+                                class='dropdown-item cursor-pointer'
+                                :class='{ active: option === range }'
+                                @click='range = option'
+                                v-text='option'
+                            />
+                        </template>
+                    </TablerDropdown>
                 </div>
             </div>
+            <TablerProgress
+                :key='percent'
+                class='mt-2'
+                :percent='loading ? 0 : percent'
+            />
         </div>
     </div>
 </template>
@@ -86,16 +72,11 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import {
-    TablerSelect,
-    TablerLoading,
     TablerProgress,
-    TablerDropdown,
-    TablerIconButton
+    TablerDropdown
 } from '@tak-ps/vue-tabler';
 import {
-    IconGripVertical,
-    IconDotsVertical,
-    IconTrash
+    IconGripVertical
 } from '@tabler/icons-vue';
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
@@ -114,9 +95,10 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
-    menu: {
+    // Show the card's own toolbar actions
+    actions: {
         type: Boolean,
-        default: false
+        default: true
     },
     iam: {
         type: Object,
@@ -128,10 +110,9 @@ const props = defineProps({
     }
 })
 
-defineEmits(['remove']);
-
 const is_iam = (permission) => iamHelper(props.iam, props.auth, permission);
 
+const ranges = ['Current Year', '1st Quarter', '2nd Quarter', '3rd Quarter', '4th Quarter', 'All Time'];
 const range = ref('Current Year')
 const loading = ref(true)
 const total = ref(0)

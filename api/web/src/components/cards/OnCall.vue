@@ -17,27 +17,7 @@
             </h3>
 
             <div class='btn-list ms-auto'>
-                <TablerDropdown v-if='menu'>
-                    <TablerIconButton title='Widget Options'>
-                        <IconDotsVertical
-                            :size='32'
-                            :stroke='1'
-                        />
-                    </TablerIconButton>
-                    <template #dropdown>
-                        <button
-                            class='dropdown-item text-danger'
-                            @click.stop='$emit("remove")'
-                        >
-                            <IconTrash
-                                class='me-1'
-                                :size='20'
-                                :stroke='1'
-                            />
-                            Remove Widget
-                        </button>
-                    </template>
-                </TablerDropdown>
+                <slot name='toolbar' />
             </div>
         </div>
 
@@ -105,14 +85,10 @@ import Avatar from '../util/Avatar.vue';
 import NoAccess from '../util/NoAccess.vue';
 import {
     TablerNone,
-    TablerLoading,
-    TablerDropdown,
-    TablerIconButton
+    TablerLoading
 } from '@tak-ps/vue-tabler';
 import {
     IconGripVertical,
-    IconDotsVertical,
-    IconTrash,
     IconCalendarEvent,
 } from '@tabler/icons-vue';
 
@@ -121,9 +97,10 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
-    menu: {
+    // Show the card's own toolbar actions
+    actions: {
         type: Boolean,
-        default: false,
+        default: true
     },
     iam: {
         type: Object,
@@ -134,8 +111,6 @@ const props = defineProps({
         required: true
     }
 });
-
-defineEmits(['remove']);
 
 const loading = ref(true);
 const entries = ref([]);
