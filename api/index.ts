@@ -135,7 +135,10 @@ export default async function server() {
         }]
     }));
 
-    app.use(express.static('web/dist'));
+    app.use(express.static('web/dist', {
+        // The service worker resolves the deployed build from /.vite/manifest.json
+        dotfiles: 'allow'
+    }));
 
     return new Promise((resolve) => {
         const srv = app.listen(4999, () => {
