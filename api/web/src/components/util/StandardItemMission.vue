@@ -43,6 +43,7 @@
                     >
                         <TagBadge
                             :tag='tag'
+                            kind='mission'
                             class='ms-auto'
                         />
                     </template>

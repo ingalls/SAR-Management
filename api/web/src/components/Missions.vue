@@ -29,6 +29,7 @@
                         </div>
                         <div class='col-lg-12'>
                             <CardMissions
+                                :key='cardKey'
                                 label='Missions'
                                 :search='true'
                                 :auth='auth'
@@ -46,13 +47,13 @@
 </template>
 
 <script setup>
-import { reactive, onMounted } from 'vue';
+import { ref, reactive, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import iamHelper from '../iam.js';
 import NoAccess from './util/NoAccess.vue';
 import CardMissions from './cards/Missions.vue';
 import HeatMap from './Mission/HeatMap.vue';
-import { fromQuery, applyFilters } from '../base/mission-filters.js';
+import { fromQuery, toQuery, applyFilters } from '../base/mission-filters.js';
 
 import {
     TablerBreadCrumb,
@@ -78,7 +79,9 @@ const loading = reactive({
 })
 
 // Filters restored from the URL so filtered views are shareable links
-const initial = fromQuery(route.query);
+const initial = ref(fromQuery(route.query));
+const cardKey = ref(0);
+let current = JSON.stringify(toQuery(initial.value));
 
 const list = reactive({
     total: 0,
@@ -107,11 +110,27 @@ async function listMissions(filters) {
 }
 
 async function onQuery(query) {
+    current = JSON.stringify(query);
     await router.replace({ query });
     await listMissions(fromQuery(query));
 }
 
+// Navigation to this page from within it (ie: clicking a Tag) or via
+// back/forward changes the query without the filter panel knowing
+watch(() => route.query, async (query) => {
+    if (route.name !== 'missions') return;
+
+    const next = fromQuery(query);
+    const serialised = JSON.stringify(toQuery(next));
+    if (serialised === current) return;
+
+    current = serialised;
+    initial.value = next;
+    cardKey.value++;
+    await listMissions(next);
+});
+
 onMounted(async () => {
-    if (is_iam('Mission:View')) await listMissions(initial);
+    if (is_iam('Mission:View')) await listMissions(initial.value);
 })
 </script>

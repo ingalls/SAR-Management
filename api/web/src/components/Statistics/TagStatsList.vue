@@ -14,7 +14,10 @@
             class='py-2'
         >
             <div class='d-flex align-items-center mb-1'>
-                <TagBadge :tag='tag' />
+                <TagBadge
+                    :tag='tag'
+                    :kind='kind'
+                />
                 <div class='ms-auto text-muted small'>
                     <span v-text='tag.count' />
                     {{ tag.count === 1 ? 'event' : 'events' }}
@@ -49,6 +52,10 @@ const props = defineProps({
     tags: {
         type: Array,
         required: true
+    },
+    kind: {
+        type: String,
+        default: undefined
     },
     empty: {
         type: String,

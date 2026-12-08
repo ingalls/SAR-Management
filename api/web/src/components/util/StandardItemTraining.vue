@@ -43,6 +43,7 @@
                     >
                         <TagBadge
                             :tag='tag'
+                            kind='training'
                             class='ms-auto'
                         />
                     </template>

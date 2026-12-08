@@ -108,6 +108,7 @@
                                                 v-for='tag in training.tags'
                                                 :key='tag.id'
                                                 :tag='tag'
+                                                kind='training'
                                             />
                                         </div>
                                     </div>

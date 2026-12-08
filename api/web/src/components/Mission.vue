@@ -114,6 +114,7 @@
                                                 v-for='tag in mission.tags'
                                                 :key='tag.id'
                                                 :tag='tag'
+                                                kind='mission'
                                             />
                                         </div>
                                     </div>

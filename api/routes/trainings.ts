@@ -15,13 +15,14 @@ export default async function router(schema: Schema, config: Config) {
         description: 'Get all trainings for the Org',
         query: Type.Object({
             limit: Type.Optional(Type.Integer()),
-            page: Type.Optional(Type.Integer()),rder: Type.Optional(Type.Enum(GenericListOrder)),
+            page: Type.Optional(Type.Integer()),
             order: Type.Optional(Type.Enum(GenericListOrder)),
             start: Type.Optional(Type.String()),
             end: Type.Optional(Type.String()),
             assigned: Type.Optional(Type.Integer()),
             required: Type.Optional(Type.Boolean()),
             team: Type.Optional(Type.Integer()),
+            tag: Type.Optional(Type.String({ description: 'Comma separated Tag IDs - only trainings with any of these tags' })),
             sort: Type.Optional(Type.String({default: 'created', enum: Object.keys(Training)})),
             filter: Type.Optional(Type.String({ default: '' }))
         }),
@@ -33,6 +34,11 @@ export default async function router(schema: Schema, config: Config) {
         try {
             await Auth.is_iam(config, req, IamGroup.Training, PermissionsLevel.VIEW);
 
+            const tags = (req.query.tag || '').split(',').filter((id) => id.trim().length).map((id) => {
+                if (!/^\d+$/.test(id.trim())) throw new Err(400, null, 'tag must be a comma separated list of integer IDs');
+                return parseInt(id.trim(), 10);
+            });
+
             const list = await config.models.Training.augmented_list({
                 limit: req.query.limit,
                 page: req.query.page,
@@ -42,6 +48,7 @@ export default async function router(schema: Schema, config: Config) {
                     (${req.query.filter}::TEXT IS NULL OR title ~* ${req.query.filter})
                     AND (${Param(req.query.assigned)}::INT IS NULL OR users @> ARRAY[${Param(req.query.assigned)}::INT])
                     AND (${Param(req.query.team)}::INT IS NULL OR teams_id @> ARRAY[${Param(req.query.team)}::INT])
+                    ${tags.length ? sql`AND tags_id && ARRAY[${sql.join(tags.map((id) => sql`${Param(id)}::INT`), sql`, `)}]` : sql``}
                     AND (${Param(req.query.required)}::BOOLEAN IS NULL OR required = ${Param(req.query.required)})
                     AND (${Param(req.query.start)}::TIMESTAMP IS NULL OR start_ts >= ${Param(req.query.start)}::TIMESTAMP)
                     AND (${Param(req.query.end)}::TIMESTAMP IS NULL OR end_ts < ${Param(req.query.end)}::TIMESTAMP + INTERVAL '1 day')

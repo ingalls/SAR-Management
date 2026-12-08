@@ -176,6 +176,7 @@
                                 </div>
                                 <TagStatsList
                                     :tags='stats.mission_tags'
+                                    kind='mission'
                                     empty='No tagged missions in this period'
                                 />
                             </div>
@@ -193,6 +194,7 @@
                                 </div>
                                 <TagStatsList
                                     :tags='stats.training_tags'
+                                    kind='training'
                                     empty='No tagged trainings in this period'
                                 />
                             </div>

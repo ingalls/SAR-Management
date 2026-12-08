@@ -78,9 +78,51 @@
                                     label='End Date'
                                 />
                             </div>
+                            <div
+                                v-if='tags.length'
+                                class='col-12'
+                            >
+                                <label class='form-label'>
+                                    Tags
+                                    <span class='form-label-description'>any selected</span>
+                                </label>
+                                <div class='d-flex flex-wrap gap-1'>
+                                    <span
+                                        v-for='tag in tags'
+                                        :key='tag.id'
+                                        class='cursor-pointer filter-chip'
+                                        :class='{ "filter-chip--off": !tagIds.includes(tag.id) }'
+                                        role='button'
+                                        @click='toggleTag(tag.id)'
+                                    >
+                                        <TagBadge :tag='tag' />
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </template>
                 </TablerDropdown>
+            </div>
+            <div
+                v-if='tagIds.length'
+                class='col-12 d-flex flex-wrap align-items-center gap-2 px-3'
+            >
+                <span class='text-muted small'>Tagged:</span>
+                <span
+                    v-for='id in tagIds'
+                    :key='id'
+                    class='cursor-pointer d-inline-flex align-items-center'
+                    role='button'
+                    title='Remove Tag Filter'
+                    @click='toggleTag(id)'
+                >
+                    <TagBadge :tag='tagFor(id)' />
+                    <IconX
+                        :size='14'
+                        stroke='1.5'
+                        class='ms-1'
+                    />
+                </span>
             </div>
         </div>
 
@@ -118,9 +160,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import StandardItemTraining from '../util/StandardItemTraining.vue'
+import TagBadge from '../util/TagBadge.vue'
 import iamHelper from '../../iam.js';
 import NoAccess from '../util/NoAccess.vue';
 import {
@@ -136,7 +179,8 @@ import {
 import {
     IconFilter,
     IconGripVertical,
-    IconPlus
+    IconPlus,
+    IconX
 } from '@tabler/icons-vue';
 
 const props = defineProps({
@@ -208,14 +252,17 @@ const emit = defineEmits(['query'])
 const defaults = {
     filter: '',
     start: props.start,
-    end: props.end
+    end: props.end,
+    tag: ''
 }
+
+const KEYS = ['filter', 'start', 'end', 'tag'];
 
 const fromQuery = (query) => {
     const filters = { ...defaults };
     if (!query) return filters;
 
-    for (const key of ['filter', 'start', 'end']) {
+    for (const key of KEYS) {
         if (typeof query[key] === 'string') filters[key] = query[key];
     }
 
@@ -225,7 +272,7 @@ const fromQuery = (query) => {
 const toQuery = () => {
     const query = {};
 
-    for (const key of ['filter', 'start', 'end']) {
+    for (const key of KEYS) {
         if (paging[key] && paging[key] !== defaults[key]) query[key] = paging[key];
     }
 
@@ -246,6 +293,24 @@ const list = reactive({
     total: 0,
     items: []
 })
+const tags = ref([])
+
+// Kept as a comma separated string so it round-trips through the URL
+const tagIds = computed(() => {
+    return paging.tag.split(',').map((id) => parseInt(id, 10)).filter((id) => Number.isInteger(id));
+})
+
+const tagFor = (id) => tags.value.find((tag) => tag.id === id) || { id, name: `Tag #${id}` }
+
+const toggleTag = (id) => {
+    const ids = tagIds.value.includes(id) ? tagIds.value.filter((t) => t !== id) : [...tagIds.value, id];
+    paging.tag = ids.join(',');
+}
+
+const listTags = async () => {
+    const res = await window.std('/api/training-tag?limit=100&sort=name&order=asc');
+    tags.value = res.items;
+}
 const is_iam = (permission) => iamHelper(props.iam, props.auth, permission)
 
 const goto = () => {
@@ -283,6 +348,7 @@ const fetch = async () => {
 
     if (paging.start) url.searchParams.append('start', paging.start);
     if (paging.end) url.searchParams.append('end', paging.end);
+    if (tagIds.value.length) url.searchParams.append('tag', tagIds.value.join(','));
     if (props.assigned) url.searchParams.append('assigned', props.assigned);
     const result = await window.std(url);
     list.total = result.total;
@@ -291,9 +357,14 @@ const fetch = async () => {
 }
 
 // Any change to what is being listed invalidates the current page
-watch(() => [paging.filter, paging.start, paging.end], () => {
+watch(() => [paging.filter, paging.start, paging.end, paging.tag], () => {
     emit('query', toQuery());
     paging.page = 0;
+})
+
+// Clicking a Tag in the list navigates to this same page with a new query
+watch(() => props.initial && props.initial.tag, () => {
+    Object.assign(paging, fromQuery(props.initial));
 })
 
 watch(paging, async () => {
@@ -302,6 +373,22 @@ watch(paging, async () => {
 
 onMounted(async () => {
     await listSchema();
+    if (props.search && is_iam('Training:View')) listTags();
     await fetch();
 })
 </script>
+
+<style scoped>
+.filter-chip {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.filter-chip--off {
+    opacity: 0.45;
+}
+
+.filter-chip:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+}
+</style>
